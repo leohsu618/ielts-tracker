@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>许潼个人雅思学习记录台 · 7.5 冲刺 365 天</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">7.5</div>
+        <div>
+          <h1 class="brand-title">许潼个人雅思学习记录台</h1>
+          <p class="brand-sub">2026.12.26 – 2027.12.25 · 已跳过剑4 T1，从剑4 T2 起练</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-ghost" href="https://www.idictation.cn/main/book?lid=-1" target="_blank" rel="noopener">🎧 打开 idictation.cn</a>
+        <button class="btn btn-ghost" id="btnExport" title="导出本地打卡记录 JSON 备份">⬇ 备份</button>
+        <label class="btn btn-ghost file-label" title="从 JSON 恢复打卡记录">
+          ⬆ 恢复
+          <input type="file" id="inputImport" accept="application/json" hidden />
+        </label>
+        <button class="btn btn-icon" id="btnTheme" title="切换深浅色主题">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live KPI Strip -->
+    <section class="stats-grid" aria-label="学习总览">
+      <div class="stat-card">
+        <span class="stat-label">已完成天数</span>
+        <div class="stat-value"><span id="statDoneDays">0</span><small>/ 365 天</small></div>
+        <div class="mini-bar"><div class="mini-bar-fill" id="barDoneDays"></div></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">累计学习时长</span>
+        <div class="stat-value"><span id="statHours">0.0</span><small>小时</small></div>
+        <span class="stat-hint" id="statTasksCount">0 项任务已勾</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">当前连续打卡</span>
+        <div class="stat-value"><span id="statStreak">0</span><small>天</small></div>
+        <span class="stat-hint">每天 3 小时 · 周日轻复盘</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">技巧视频进度</span>
+        <div class="stat-value"><span id="statVideos">0</span><small>/ 68 节</small></div>
+        <div class="mini-bar"><div class="mini-bar-fill fill-indigo" id="barVideos"></div></div>
+      </div>
+      <div class="stat-card stat-highlight">
+        <span class="stat-label">距建议首考（10/16）</span>
+        <div class="stat-value"><span id="statCountdown">--</span><small>天</small></div>
+        <span class="stat-hint">目标 29.0+ → 总分 7.5</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="calendar" role="tab">📅 日历打卡</button>
+      <button class="tab" data-tab="courses" role="tab">🎬 B站课程 &amp; 技巧视频</button>
+      <button class="tab" data-tab="tips" role="tab">💡 技巧速查 &amp; 算分器</button>
+      <button class="tab" data-tab="scores" role="tab">📊 成绩记录 &amp; 月度进度</button>
+    </nav>
+
+    <!-- TAB 1: CALENDAR + DAILY CHECKLIST -->
+    <section class="tab-panel active" id="panel-calendar">
+      <div class="cal-layout">
+        <!-- Left: Monthly Calendar -->
+        <div class="card calendar-card">
+          <div class="cal-header">
+            <div class="cal-nav">
+              <button class="btn btn-sm" id="btnPrevMonth">‹</button>
+              <h2 id="calMonthTitle">2026年12月</h2>
+              <button class="btn btn-sm" id="btnNextMonth">›</button>
+            </div>
+            <div class="cal-header-actions">
+              <button class="btn btn-sm btn-primary-soft" id="btnJumpToday">定位今天 / Day 1</button>
+              <button class="btn btn-sm" id="btnJumpNextUndone">下个未完成</button>
+            </div>
+          </div>
+
+          <div class="cal-weekdays">
+            <span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+
+          <div class="cal-legend">
+            <span><i class="dot dot-done"></i> 全部完成</span>
+            <span><i class="dot dot-partial"></i> 部分完成</span>
+            <span><i class="dot dot-mock"></i> 模考日</span>
+            <span><i class="dot dot-exam"></i> ★ 首考日</span>
+            <span><i class="dot dot-speak"></i> 口语启动/新题库</span>
+          </div>
+        </div>
+
+        <!-- Right: Selected Day Checklist -->
+        <aside class="card day-panel" id="dayPanel">
+          <div class="day-panel-header">
+            <div>
+              <div class="day-badges">
+                <span class="pill pill-phase" id="dpPhase">P1</span>
+                <span class="pill pill-date" id="dpDate">2026-12-26</span>
+                <span class="pill pill-milestone" id="dpMilestone" hidden></span>
+              </div>
+              <h2 class="dp-title" id="dpTitle">Day 1</h2>
+            </div>
+            <div class="dp-actions">
+              <button class="btn btn-sm" id="btnDayPrev" title="前一天">‹</button>
+              <button class="btn btn-sm" id="btnDayNext" title="后一天">›</button>
+            </div>
+          </div>
+
+          <div class="dp-progress-wrap">
+            <div class="dp-progress-info">
+              <span id="dpProgressText">0 / 5 项完成</span>
+              <span id="dpMinutesText">0 / 180 分钟</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-bar-fill" id="dpProgressBar"></div>
+            </div>
+          </div>
+
+          <p class="dp-note-banner" id="dpNoteBanner" hidden></p>
+
+          <ul class="task-list" id="taskList"></ul>
+
+          <div class="dp-bulk-actions">
+            <button class="btn btn-sm btn-primary" id="btnMarkAll">✓ 今日全部打勾</button>
+            <button class="btn btn-sm btn-ghost-danger" id="btnClearDay">重置当日</button>
+          </div>
+
+          <div class="memo-box">
+            <label for="dayMemo">📝 今日复盘笔记（自动保存）</label>
+            <textarea id="dayMemo" rows="4" placeholder="记录今天错题原因、容易听漏的连读、新背熟的同义替换、或心情……"></textarea>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: BILIBILI COURSES & 68 VIDEO CHECKLIST -->
+    <section class="tab-panel" id="panel-courses">
+      <div class="section-head">
+        <div>
+          <h2>🎬 推荐 B站课程直达（精准直跳 BV 视频 / 对应分集 P）</h2>
+          <p class="muted">全部为实测可用的 B站直达视频链接，多集网课已精确锚定到对应分集（如 <code>?p=44</code>），并剔除了合集末尾防下架凑数片段。</p>
+        </div>
+        <div class="filter-chips" id="courseFilters">
+          <button class="chip active" data-cat="all">全部</button>
+          <button class="chip" data-cat="listening">听力</button>
+          <button class="chip" data-cat="reading">阅读</button>
+          <button class="chip" data-cat="writing">写作</button>
+          <button class="chip" data-cat="speaking">口语</button>
+        </div>
+      </div>
+
+      <div class="course-grid" id="courseGrid"></div>
+
+      <div class="section-head mt-lg">
+        <div>
+          <h2>✅ 全部 68 节技巧视频打卡清单</h2>
+          <p class="muted">这里勾选会与「日历打卡」中的视频任务自动同步（也可以单独勾选）。</p>
+        </div>
+      </div>
+      <div class="video-groups" id="videoGroups"></div>
+    </section>
+
+    <!-- TAB 3: TIPS & BAND 7.5 CALCULATOR -->
+    <section class="tab-panel" id="panel-tips">
+      <div class="card calc-card">
+        <div class="calc-head">
+          <div>
+            <h2>🧮 雅思 7.5 四舍五入算分器</h2>
+            <p class="muted">无单项小分要求下，四科总分达到 <strong>29.0</strong>（均分 7.25）即可进位总分 <strong>7.5</strong>！拖动滑块试试不同配分组合。</p>
+          </div>
+          <div class="calc-result">
+            <div class="calc-overall" id="calcOverall">7.5</div>
+            <div class="calc-meta" id="calcMeta">总分 29.0 · 均分 7.25 ✓ 已达标</div>
+          </div>
+        </div>
+        <div class="sliders-grid">
+          <div class="slider-item">
+            <label>听力 Listening <strong id="valL">8.0</strong></label>
+            <input type="range" id="rangeL" min="4" max="9" step="0.5" value="8" />
+          </div>
+          <div class="slider-item">
+            <label>阅读 Reading <strong id="valR">8.5</strong></label>
+            <input type="range" id="rangeR" min="4" max="9" step="0.5" value="8.5" />
+          </div>
+          <div class="slider-item">
+            <label>写作 Writing <strong id="valW">6.5</strong></label>
+            <input type="range" id="rangeW" min="4" max="9" step="0.5" value="6.5" />
+          </div>
+          <div class="slider-item">
+            <label>口语 Speaking <strong id="valS">6.0</strong></label>
+            <input type="range" id="rangeS" min="4" max="9" step="0.5" value="6" />
+          </div>
+        </div>
+      </div>
+
+      <div class="tips-grid" id="tipsGrid"></div>
+    </section>
+
+    <!-- TAB 4: SCORES & MONTHLY PROGRESS -->
+    <section class="tab-panel" id="panel-scores">
+      <div class="scores-layout">
+        <div class="card">
+          <h2>➕ 记录模考 / 摸底成绩</h2>
+          <p class="muted">把你刚刚做完的【剑 4 Test 1】摸底分先记下来，之后每次模考都能看到进步曲线。</p>
+          <form id="scoreForm" class="score-form">
+            <div class="form-row">
+              <label>日期<input type="date" id="sfDate" required /></label>
+              <label>名称/套题<input type="text" id="sfLabel" placeholder="例如：剑4 Test 1 摸底" required /></label>
+            </div>
+            <div class="form-row four-col">
+              <label>听力<input type="number" id="sfL" min="0" max="9" step="0.5" placeholder="4.5" /></label>
+              <label>阅读<input type="number" id="sfR" min="0" max="9" step="0.5" placeholder="6.5" /></label>
+              <label>写作<input type="number" id="sfW" min="0" max="9" step="0.5" placeholder="5.5" /></label>
+              <label>口语<input type="number" id="sfS" min="0" max="9" step="0.5" placeholder="—" /></label>
+            </div>
+            <label>备注<input type="text" id="sfNote" placeholder="例如：Part 3-4 基本听不懂，阅读超时 8 分钟" /></label>
+            <button type="submit" class="btn btn-primary">保存这条成绩</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>📈 听/读/总分进步趋势</h2>
+          <div class="chart-box" id="scoreChart"></div>
+          <div class="chart-legend">
+            <span><i class="lg-line lg-l"></i> 听力</span>
+            <span><i class="lg-line lg-r"></i> 阅读</span>
+            <span><i class="lg-line lg-o"></i> 总分(四科齐)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-lg">
+        <h2>📋 历史成绩单</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>日期</th><th>套题/阶段</th><th>听力</th><th>阅读</th><th>写作</th><th>口语</th><th>总分</th><th>备注</th><th></th></tr>
+            </thead>
+            <tbody id="scoreTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt-lg">
+        <h2>🗓 各月任务完成率</h2>
+        <div class="monthly-bars" id="monthlyBars"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
